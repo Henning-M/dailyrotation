@@ -51,7 +51,6 @@ export interface Session {
   selected: RankingCandidate | null;
   assignment: Assignment[] | null;
   drawInfo: DrawInfo | null;
-  currentIndex: number; // index into assignment of the current speaker (-1 = not started)
   revealed: boolean;
   runId: number | null; // set once the run has been saved (on reveal)
 }
@@ -78,6 +77,6 @@ export interface ModeratorState {
 
 export interface ShowState {
   phase: 'idle' | 'drawn' | 'revealed';
-  rows: { rank: number; label: string; memberName: string; status: 'done' | 'current' | 'upcoming'; value?: string }[];
+  rows: { rank: number; label: string; memberName: string; value?: string }[];
   reveal?: { title: string; source: string };
 }

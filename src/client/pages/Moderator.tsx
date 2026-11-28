@@ -1,6 +1,6 @@
-// Moderator view (NOT shared): team, attendance, suggestions, draw, speaker control, reveal, history.
+// Moderator view (NOT shared): team, attendance, suggestions, draw, reveal (also possible in the show view), history.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { ModeratorState, SuggestionSlot } from '../../shared/types';
 import { TeamPanel } from '../components/TeamPanel';
@@ -215,11 +215,8 @@ function DailyPanel(props: {
 }) {
   const { state, busy, run, presentCount } = props;
   const s = state.session;
-  const currentRef = useRef<HTMLLIElement>(null);
 
   if (!s.selected) return <p className="muted">Select one of the suggestions first.</p>;
-
-  const allDone = s.assignment ? s.currentIndex >= s.assignment.length : false;
 
   return (
     <div>
@@ -245,14 +242,8 @@ function DailyPanel(props: {
       {s.assignment && (
         <>
           <ol className="order">
-            {s.assignment.map((a, i) => (
-              <li
-                key={a.rank}
-                ref={i === s.currentIndex ? currentRef : undefined}
-                className={i < s.currentIndex ? 'done' : i === s.currentIndex ? 'current' : ''}
-                onClick={() => run(() => api.speaker(i))}
-                title="Click to make this the current speaker"
-              >
+            {s.assignment.map((a) => (
+              <li key={a.rank}>
                 <span className="rank">#{a.rank}</span>
                 <span className="grow">{a.label}</span>
                 <span className="who">{a.memberName}</span>
@@ -261,12 +252,6 @@ function DailyPanel(props: {
             ))}
           </ol>
           <div className="row">
-            <button className="btn" onClick={() => run(api.prev)} disabled={busy || s.currentIndex <= 0}>
-              ← Previous
-            </button>
-            <button className="btn" onClick={() => run(api.next)} disabled={busy || allDone}>
-              Next speaker →
-            </button>
             <span className="grow" />
             {!s.revealed ? (
               <button className="btn reveal" onClick={() => run(api.reveal)} disabled={busy}>
@@ -276,7 +261,7 @@ function DailyPanel(props: {
               <span className="badge ok">Revealed & saved</span>
             )}
           </div>
-          <p className="muted small">The show view also reacts to Space / → (next) and ← (previous).</p>
+          <p className="muted small">You can also reveal from the show view (button below the list).</p>
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-// Application logic: team, session flow (suggest -> select -> draw -> speak -> reveal) and history.
+// Application logic: team, session flow (suggest -> select -> draw -> reveal) and history.
 // Runs in a single Cloud Run instance; session updates are serialised with an in-process lock.
 
 import { randomUUID } from 'node:crypto';
@@ -53,7 +53,6 @@ export class DailyService {
       selected: null,
       assignment: null,
       drawInfo: null,
-      currentIndex: -1,
       revealed: false,
       runId: null,
     };
@@ -95,11 +94,10 @@ export class DailyService {
   async showState(): Promise<ShowState> {
     const s = await this.session();
     if (!s.assignment) return { phase: 'idle', rows: [] };
-    const rows = s.assignment.map((a, i) => ({
+    const rows = s.assignment.map((a) => ({
       rank: a.rank,
       label: a.label,
       memberName: a.memberName,
-      status: (i < s.currentIndex ? 'done' : i === s.currentIndex ? 'current' : 'upcoming') as 'done' | 'current' | 'upcoming',
       // values and title are only sent after the reveal
       ...(s.revealed && a.value ? { value: a.value } : {}),
     }));
@@ -161,7 +159,6 @@ export class DailyService {
     if (s.revealed) return;
     s.assignment = null;
     s.drawInfo = null;
-    s.currentIndex = -1;
   }
 
   private minEntries(s: Session): number {
@@ -258,21 +255,6 @@ export class DailyService {
       const entries = [...s.selected.entries].sort((a, b) => a.rank - b.rank);
       s.assignment = assign(order, entries);
       s.drawInfo = { weights: present.map((m) => ({ memberId: m.id, memberName: m.name, weight: weights.get(m.id)! })) };
-      s.currentIndex = 0;
-    });
-  }
-
-  async setSpeaker(index: number): Promise<Session> {
-    return this.update((s) => {
-      if (!s.assignment) throw new UserError('Draw first');
-      s.currentIndex = Math.max(0, Math.min(index, s.assignment.length)); // length = everybody done
-    });
-  }
-
-  async step(delta: 1 | -1): Promise<Session> {
-    return this.update((s) => {
-      if (!s.assignment) throw new UserError('Draw first');
-      s.currentIndex = Math.max(0, Math.min(s.currentIndex + delta, s.assignment.length));
     });
   }
 

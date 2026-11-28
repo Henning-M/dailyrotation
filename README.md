@@ -5,10 +5,11 @@ Lost die Reihenfolge im Daily aus: Die Anwesenden werden auf die Plätze 1..N ei
 unten durch, am Ende wird aufgelöst, welche Rangliste es war.
 
 - **`/moderator`** (nicht teilen): Team und Anwesenheit, 4 Vorschläge aus gemischten Quellen, Auswahl,
-  Losen, Sprecher weiterschalten, Auflösen, Historie der Woche.
-- **`/show`** (diesen Tab teilen): nur „#1 Ayrton Senna – Ben“ usw., große Schrift, aktualisiert sich alle 2 s.
-  Titel, Quelle und Werte liefert die API erst nach dem Auflösen aus. Tab-Titel ist nur „Daily“.
-  Tastatur im Show-Tab: Leertaste / → nächster Sprecher, ← zurück.
+  Losen, Auflösen, Historie der Woche.
+- **`/show`** (teilen, z. B. als Fenster neben dem Jira-Board): nur „#1 Ayrton Senna – Ben“ usw., große Schrift,
+  aktualisiert sich alle 2 s. Titel, Quelle und Werte liefert die API erst nach dem Auflösen aus. Tab-Titel ist nur
+  „Daily“. Unter der Liste sitzt der Button **Reveal the list** (zweimal klicken), damit man zum Auflösen nicht
+  in den Moderator-View wechseln muss.
 
 ## Regeln
 

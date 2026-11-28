@@ -119,8 +119,6 @@ input {
 
 .order { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-direction: column; gap: 3px; }
 .order li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); }
-.order li.current { background: var(--current); border-color: var(--warn); font-weight: 600; }
-.order li.done { color: var(--muted); }
 .order .rank { width: 32px; font-weight: 700; }
 .order .who { font-weight: 700; }
 .weight { display: inline-block; margin-right: 8px; }
@@ -136,9 +134,6 @@ input {
   display: flex; align-items: baseline; gap: 0.6em; font-size: clamp(1.6rem, 3.6vw, 3.2rem);
   padding: 0.25em 0.5em; border-radius: 12px; transition: background 0.2s;
 }
-.show-list li.current { background: var(--current); font-weight: 700; }
-.show-list li.done { color: var(--muted); }
-.show-list li.done .show-member::after { content: ' ✓'; color: var(--ok); }
 .show-rank { min-width: 2.2em; font-weight: 800; color: var(--accent); }
 .show-dash { color: var(--muted); }
 .show-member { font-weight: 700; }
@@ -147,4 +142,7 @@ input {
 .show-reveal-kicker { font-size: 1.4rem; color: var(--muted); }
 .show-reveal-title { font-size: clamp(1.8rem, 3.6vw, 3.2rem); font-weight: 800; }
 .show-reveal-source { font-size: 1rem; color: var(--muted); margin-top: 0.4em; }
+.show-actions { display: flex; justify-content: center; }
+.show-actions .btn { font-size: 1.1rem; padding: 0.6em 1.4em; }
+.show-error { text-align: center; color: var(--danger); }
 .show-offline { position: fixed; bottom: 10px; right: 14px; font-size: 0.9rem; color: var(--danger); }

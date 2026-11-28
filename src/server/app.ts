@@ -34,9 +34,6 @@ export function createApp(service: DailyService): express.Express {
   api.post('/session/slots/clear', h(() => service.clearSlots()));
   api.post('/session/select', h((req) => service.select(String(req.body?.candidateId ?? ''))));
   api.post('/session/draw', h(() => service.draw()));
-  api.post('/session/speaker', h((req) => service.setSpeaker(Number(req.body?.index))));
-  api.post('/session/next', h(() => service.step(1)));
-  api.post('/session/prev', h(() => service.step(-1)));
   api.post('/session/reveal', h(() => service.reveal()));
   api.post('/session/new', h(() => service.newDaily()));
 

@@ -102,11 +102,6 @@ describe('DailyService', () => {
     expect(show.reveal).toBeUndefined();
     expect(JSON.stringify(show)).not.toContain('Secret title');
     expect(show.rows.every((r) => r.value === undefined)).toBe(true);
-    expect(show.rows[0].status).toBe('current');
-
-    await service.step(1);
-    show = await service.showState();
-    expect(show.rows.map((r) => r.status)).toEqual(['done', 'current', 'upcoming', 'upcoming', 'upcoming']);
 
     await service.reveal();
     show = await service.showState();

@@ -26,9 +26,6 @@ export const api = {
   clearSlots: () => call<Session>('POST', '/api/session/slots/clear'),
   select: (candidateId: string) => call<Session>('POST', '/api/session/select', { candidateId }),
   draw: () => call<Session>('POST', '/api/session/draw'),
-  speaker: (index: number) => call<Session>('POST', '/api/session/speaker', { index }),
-  next: () => call<Session>('POST', '/api/session/next'),
-  prev: () => call<Session>('POST', '/api/session/prev'),
   reveal: () => call<Session>('POST', '/api/session/reveal'),
   newDaily: () => call<Session>('POST', '/api/session/new'),
 

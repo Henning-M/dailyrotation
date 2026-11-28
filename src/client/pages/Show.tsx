@@ -1,13 +1,16 @@
-// Show view (shared via screen share). Shows only the order until the moderator reveals the ranking.
-// Tab title and URL stay neutral. Space / → = next speaker, ← = previous.
+// Show view (shared via screen share, e.g. next to the Jira board). Shows only the order until the reveal.
+// Tab title and URL stay neutral. The ranking can be revealed right here (two-step button) or in the moderator view.
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { ConfirmButton } from '../components/ConfirmButton';
 import type { ShowState } from '../../shared/types';
 
 export function Show() {
   const [state, setState] = useState<ShowState | null>(null);
   const [offline, setOffline] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'Daily';
@@ -28,20 +31,18 @@ export function Show() {
     return () => clearInterval(t);
   }, [refresh]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!state || state.phase === 'idle') return;
-      if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        api.next().then(refresh, () => undefined);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        api.prev().then(refresh, () => undefined);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [state, refresh]);
+  const reveal = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.reveal();
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (!state || state.phase === 'idle') {
     return (
@@ -62,7 +63,7 @@ export function Show() {
       )}
       <ol className="show-list">
         {state.rows.map((r) => (
-          <li key={r.rank} className={r.status}>
+          <li key={r.rank}>
             <span className="show-rank">#{r.rank}</span>
             <span className="show-label">{r.label}</span>
             <span className="show-dash">–</span>
@@ -71,6 +72,12 @@ export function Show() {
           </li>
         ))}
       </ol>
+      {state.phase === 'drawn' && (
+        <div className="show-actions">
+          <ConfirmButton label="Reveal the list" confirmLabel="Click again to reveal" onConfirm={reveal} disabled={busy} />
+        </div>
+      )}
+      {error && <div className="show-error">{error}</div>}
       {offline && <div className="show-offline">connection lost – retrying</div>}
     </main>
   );
