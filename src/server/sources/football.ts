@@ -85,7 +85,8 @@ function candidateSeasons(): number[] {
 export const footballSource: Source = {
   id: 'football',
   name: 'Football top scorers (API-Football)',
-  weight: 1,
+  family: 'football',
+  weight: 0.5, // the football family together weighs as much as one other source
   async generate(ctx: SourceContext) {
     let lastError: string | null = null;
     for (let attempt = 0; attempt < 4; attempt++) {

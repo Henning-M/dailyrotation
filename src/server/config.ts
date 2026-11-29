@@ -21,7 +21,7 @@ export const config = {
   timeZone: env.TEAM_TIME_ZONE ?? 'Europe/Berlin',
   fairnessMaxWeight: Number(env.FAIRNESS_MAX_WEIGHT ?? 5),
   minEntries: Number(env.MIN_ENTRIES ?? 10), // rankings need at least max(minEntries, present people)
-  suggestionSlots: Number(env.SUGGESTION_SLOTS ?? 4),
+  suggestionSlots: Number(env.SUGGESTION_SLOTS ?? 5), // 5 = one per source family
 
   httpTimeoutMs: Number(env.HTTP_TIMEOUT_MS ?? 25000),
   wikidataTimeoutMs: Number(env.WIKIDATA_TIMEOUT_MS ?? 55000), // some queries take 30-50 s

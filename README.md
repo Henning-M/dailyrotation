@@ -4,7 +4,7 @@ Lost die Reihenfolge im Daily aus: Die Anwesenden werden auf die Plätze 1..N ei
 „Top N“-Rangliste verteilt (z. B. „F1-Fahrerwertung 1991“). Im Daily geht man die Liste von oben nach
 unten durch, am Ende wird aufgelöst, welche Rangliste es war.
 
-- **`/moderator`** (nicht teilen): Team und Anwesenheit, 4 Vorschläge aus gemischten Quellen, Auswahl,
+- **`/moderator`** (nicht teilen): Team und Anwesenheit, 5 Vorschläge aus gemischten Quellen (die beiden Fußball-Quellen zählen als eine), Auswahl,
   Losen, Auflösen, Historie der Woche.
 - **`/show`** (teilen, z. B. als Fenster neben dem Jira-Board): nur „#1 Ayrton Senna – Ben“ usw., große Schrift,
   aktualisiert sich alle 2 s. Titel, Quelle und Werte liefert die API erst nach dem Auflösen aus. Tab-Titel ist nur
@@ -68,7 +68,7 @@ Lokale Daten zurücksetzen: Server stoppen, `.data` löschen.
 | `TEAM_TIME_ZONE` | `Europe/Berlin` | Tag/Woche für die Historie |
 | `FAIRNESS_MAX_WEIGHT` | `5` | Obergrenze des Gewichts für #1 |
 | `MIN_ENTRIES` | `10` | Mindestlänge einer Rangliste |
-| `SUGGESTION_SLOTS` | `4` | Anzahl Vorschläge |
+| `SUGGESTION_SLOTS` | `5` | Anzahl Vorschläge (5 = je eine pro Quellen-Familie) |
 | `WIKIDATA_SPARQL_URL` | `https://query.wikidata.org/sparql` | Endpoint, falls Wikidata umzieht |
 | `WIKIDATA_LANGUAGE` | `en` | Label-Sprache(n) |
 | `HTTP_USER_AGENT` | generisch | User-Agent für externe APIs (Wikimedia wünscht Kontaktangabe) |

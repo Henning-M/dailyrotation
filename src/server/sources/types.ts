@@ -30,6 +30,8 @@ export interface Source {
   id: string; // short, stable, used as prefix of candidate ids
   name: string; // shown in the moderator view
   weight: number; // relative probability of being picked for a suggestion slot
+  /** Sources of the same family (e.g. two football APIs) are treated as one when mixing the suggestions. */
+  family?: string;
   /** Returns a fresh candidate, or null if this source has nothing (left) that fits. */
   generate(ctx: SourceContext): Promise<RankingCandidate | null>;
 }

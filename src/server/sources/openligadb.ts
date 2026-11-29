@@ -36,7 +36,8 @@ export function parseGoalGetters(season: number, rows: GoalGetter[]): RankingCan
 export const openLigaDbSource: Source = {
   id: 'openligadb',
   name: 'Bundesliga top scorers (OpenLigaDB)',
-  weight: 1,
+  family: 'football',
+  weight: 0.5, // the football family together weighs as much as one other source
   async generate(ctx: SourceContext) {
     const last = finishedSeasons(new Date(), 1)[0];
     for (let attempt = 0; attempt < 6; attempt++) {

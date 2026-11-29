@@ -1,5 +1,6 @@
 // Picks a source for a suggestion slot and asks it for a candidate.
-// Sources already shown in other slots are avoided where possible, so the suggestions are mixed.
+// Source families already shown in other slots are avoided where possible, so the suggestions are mixed
+// (e.g. never two football top-scorer lists while another kind of source is still available).
 // If a source fails or has nothing left, the next source is tried.
 
 import type { RankingCandidate } from '../shared/types.js';
@@ -12,12 +13,18 @@ export interface SuggestResult {
   sourceId: string;
 }
 
-/** Order in which sources are tried: weighted random, sources not shown elsewhere first. */
+const familyOf = (s: Source) => s.family ?? s.id;
+
+/**
+ * Order in which sources are tried: weighted random, families not shown elsewhere first.
+ * `avoid` holds the source ids of the other slots.
+ */
 export function sourceOrder(sources: Source[], avoid: Set<string>, rng: Rng): Source[] {
+  const avoidFamilies = new Set(sources.filter((s) => avoid.has(s.id)).map(familyOf));
   const order: Source[] = [];
   const pool = [...sources];
   while (pool.length > 0) {
-    const fresh = pool.filter((s) => !avoid.has(s.id));
+    const fresh = pool.filter((s) => !avoidFamilies.has(familyOf(s)));
     const s = weightedPick(fresh.length > 0 ? fresh : pool, (x) => x.weight, rng);
     order.push(s);
     pool.splice(pool.indexOf(s), 1);
