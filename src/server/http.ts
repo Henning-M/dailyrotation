@@ -24,6 +24,8 @@ export function createFetchJson(repo: Repo) {
     }
     if (!res.ok) throw new SourceError(`${new URL(url).host}: HTTP ${res.status}`);
     const json = (await res.json()) as T;
+    const invalid = opts.validate?.(json);
+    if (invalid) throw new SourceError(`${new URL(url).host}: ${invalid}`);
     await repo.cachePut(key, json);
     return json;
   };

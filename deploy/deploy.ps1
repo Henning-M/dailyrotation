@@ -8,6 +8,9 @@
   IAP (sign-in with your Google account) needs an OAuth client once (see README):
   .\deploy\deploy.ps1 -SkipBuild -IapClientId <id>.apps.googleusercontent.com -IapClientSecretFile <path>
 
+  API-Football key (football top scorers, optional) - stored in Secret Manager, file is only read:
+  .deploydeploy.ps1 -SkipBuild -ApiFootballKeyFile <path>
+
   The database lives on the existing Cloud SQL instance of Dynasty GM (separate database and user);
   nothing else on that instance is touched.
 #>
@@ -16,7 +19,8 @@ param(
     [string]$BillingAccount,   # only for -Setup; default: the first open billing account of your gcloud login
     [switch]$SkipBuild,
     [string]$IapClientId,
-    [string]$IapClientSecretFile
+    [string]$IapClientSecretFile,
+    [string]$ApiFootballKeyFile
 )
 # gcloud writes progress to stderr; errors are detected via $LASTEXITCODE instead.
 $ErrorActionPreference = 'Continue'
@@ -29,6 +33,7 @@ $Instance       = "${SqlProject}:${Region}:${SqlInstance}"
 $DbName         = 'daily_rotation'
 $DbUser         = 'daily_app'
 $Secret         = 'daily-db-password'
+$FootballSecret = 'daily-api-football-key'
 $Service        = 'daily-rotation'
 $SaName         = 'daily-web'
 $Sa             = "$SaName@$Project.iam.gserviceaccount.com"
@@ -119,6 +124,23 @@ if ($Setup) {
     Write-Host "Setup done."
 }
 
+# --- optional API-Football key -----------------------------------------------
+if ($ApiFootballKeyFile) {
+    if (-not (Test-Path $ApiFootballKeyFile)) { throw "ApiFootballKeyFile not found" }
+    $existing = gcloud secrets list --project=$Project --format="value(name)"
+    if ($existing -match "(^|/)$FootballSecret$") {
+        G secrets versions add $FootballSecret --data-file=$ApiFootballKeyFile
+    } else {
+        G secrets create $FootballSecret --data-file=$ApiFootballKeyFile --replication-policy=automatic
+    }
+    Invoke-Retry secrets add-iam-policy-binding $FootballSecret --member="serviceAccount:$Sa" `
+        --role=roles/secretmanager.secretAccessor --quiet --project=$Project
+}
+$secretsArg = "DB_PASSWORD=${Secret}:latest"
+if ((gcloud secrets list --project=$Project --format="value(name)") -match "(^|/)$FootballSecret$") {
+    $secretsArg += ",API_FOOTBALL_KEY=${FootballSecret}:latest"
+}
+
 # --- image ----------------------------------------------------------------
 $sha = (git -C $Root rev-parse --short HEAD).Trim()
 if (-not $SkipBuild) {
@@ -135,7 +157,7 @@ if (-not $SkipBuild) {
 G run deploy $Service --region=$Region --image=$Image --service-account=$Sa `
     --add-cloudsql-instances=$Instance `
     --set-env-vars="DB_HOST=/cloudsql/$Instance,DB_NAME=$DbName,DB_USER=$DbUser" `
-    --set-secrets="DB_PASSWORD=${Secret}:latest" `
+    --set-secrets=$secretsArg `
     --memory=512Mi --cpu=1 --min-instances=0 --max-instances=1 --timeout=120 `
     --no-allow-unauthenticated --iap
 $projectNumber = (gcloud projects describe $Project --format="value(projectNumber)").Trim()

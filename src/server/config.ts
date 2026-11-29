@@ -30,4 +30,10 @@ export const config = {
   wikidataLanguage: env.WIKIDATA_LANGUAGE ?? 'en', // label language(s), e.g. "en" or "de,en"
   jolpicaBaseUrl: env.JOLPICA_BASE_URL ?? 'https://api.jolpi.ca/ergast/f1',
   worldBankBaseUrl: env.WORLDBANK_BASE_URL ?? 'https://api.worldbank.org/v2',
+  f1FirstSeason: Number(env.F1_FIRST_SEASON ?? 1990),
+  // API-Football (top scorers). No key -> source switched off.
+  apiFootballKey: env.API_FOOTBALL_KEY?.trim() || undefined,
+  apiFootballBaseUrl: env.API_FOOTBALL_BASE_URL ?? 'https://v3.football.api-sports.io',
+  // e.g. "2023,2024"; empty = the last two finished seasons (or what the free plan allows)
+  footballSeasons: (env.FOOTBALL_SEASONS ?? '').split(',').map((s) => Number(s.trim())).filter((n) => n > 1900),
 };

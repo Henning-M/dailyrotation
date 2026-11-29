@@ -1,4 +1,4 @@
-// Formula 1 championship standings from Jolpica (successor of the Ergast API, no API key).
+// Formula 1 championship standings from Jolpica (successor of the Ergast API, no API key), from 1990 on.
 // Volunteer-run: responses of finished seasons are cached forever, so each season is fetched at most once.
 
 import { config } from '../config.js';
@@ -26,7 +26,6 @@ interface StandingsResponse {
   };
 }
 
-const FIRST_SEASON: Record<Kind, number> = { drivers: 1950, constructors: 1958 }; // constructors' title since 1958
 
 export function parseStandings(kind: Kind, season: number, json: StandingsResponse): RankingCandidate {
   const list = json.MRData.StandingsTable.StandingsLists[0];
@@ -58,7 +57,7 @@ export const f1Source: Source = {
     const lastSeason = new Date().getUTCFullYear() - 1; // the current season may still be running
     for (let attempt = 0; attempt < 6; attempt++) {
       const kind: Kind = ctx.rng() < 0.6 ? 'drivers' : 'constructors';
-      const season = randomInt(FIRST_SEASON[kind], lastSeason, ctx.rng);
+      const season = randomInt(config.f1FirstSeason, lastSeason, ctx.rng); // default 1990: seasons people remember
       const id = `f1:${kind}:${season}`;
       if (ctx.excludeIds.has(id)) continue;
       const path = kind === 'drivers' ? 'driverStandings' : 'constructorStandings';

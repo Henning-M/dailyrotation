@@ -37,7 +37,8 @@ Jede Quelle ist ein Modul in `src/server/sources/` mit dem Interface `Source` (`
 | Quelle | Details |
 |---|---|
 | Kuratierte Listen | `data/curated-lists.json`, 21 Listen. **Von einem LLM entworfen, noch ungeprüft** (`"reviewed": false`). Sie werden trotzdem vorgeschlagen, aber im Moderator-View als UNREVIEWED markiert. Bitte prüfen und auf `true` setzen. |
-| Formula 1 (Jolpica) | Fahrer- (ab 1950) und Konstrukteurswertung (ab 1958) bis zur letzten abgeschlossenen Saison. Antworten werden dauerhaft gecacht. |
+| Formula 1 (Jolpica) | Fahrer- und Konstrukteurswertung ab 1990 (`F1_FIRST_SEASON`) bis zur letzten abgeschlossenen Saison. Antworten werden dauerhaft gecacht. |
+| Fußball-Torschützen (API-Football) | Top 20 der Torschützen von Premier League, Bundesliga, Serie A, La Liga und Ligue 1 in den letzten zwei abgeschlossenen Saisons. Braucht einen kostenlosen API-Key (`API_FOOTBALL_KEY`, 100 Anfragen/Tag), ohne Key ist die Quelle aus. Lässt der Free-Plan eine Saison nicht zu, nimmt die Quelle den erlaubten Bereich aus der Fehlermeldung. Feste Saisons per `FOOTBALL_SEASONS=2023,2024`. Jede Liga/Saison wird nur einmal abgerufen. |
 | World Bank | Kuratierte Indikatoren in `worldbank-indicators.ts` (Indikator × Jahr × Richtung). Aggregate wie „Euro area“ werden über `region.id = "NA"` gefiltert, leere Werte ignoriert. |
 | Wikidata | SPARQL-Vorlagen in `wikidata.ts`: Berge, Städte, Flüsse, Seen, Wolkenkratzer, Stadien, Filme nach Einspielergebnis. Die Datenqualität schwankt, deshalb gibt es Filter: keine abgerissenen Objekte, Obergrenzen, Duplikate raus. Rangliste in der Vorschau ansehen und bei Bedarf neu würfeln. Abfragen dauern teils 30–50 s. |
 
@@ -70,6 +71,9 @@ Lokale Daten zurücksetzen: Server stoppen, `.data` löschen.
 | `WIKIDATA_SPARQL_URL` | `https://query.wikidata.org/sparql` | Endpoint, falls Wikidata umzieht |
 | `WIKIDATA_LANGUAGE` | `en` | Label-Sprache(n) |
 | `HTTP_USER_AGENT` | generisch | User-Agent für externe APIs (Wikimedia wünscht Kontaktangabe) |
+| `API_FOOTBALL_KEY` | – (Quelle aus) | Key von dashboard.api-football.com |
+| `FOOTBALL_SEASONS` | – (letzte zwei) | Saisons als Startjahr, z. B. `2023,2024` = 2023/24 und 2024/25 |
+| `F1_FIRST_SEASON` | `1990` | Älteste F1-Saison |
 | `HTTP_TIMEOUT_MS`, `WIKIDATA_TIMEOUT_MS` | 25000, 55000 | Timeouts |
 
 ## Aufbau
@@ -120,5 +124,10 @@ OAuth-Client (gleiches Vorgehen wie bei Dynasty GM / swgoh-mitth):
 3. Client-Secret in eine Datei außerhalb des Repos speichern, dann
    `.\deploy\deploy.ps1 -SkipBuild -IapClientId <CLIENT_ID> -IapClientSecretFile <pfad>` ausführen
    und die Datei danach löschen.
+
+**API-Football-Key** (optional, für die Fußball-Quelle): Auf https://dashboard.api-football.com kostenlos registrieren,
+den Key in eine Datei außerhalb des Repos speichern, dann
+`.deploydeploy.ps1 -SkipBuild -ApiFootballKeyFile <pfad>` ausführen (legt das Secret `daily-api-football-key` an) und die
+Datei löschen. Spätere Deploys binden das Secret automatisch ein.
 
 Zugriff hat nur das Google-Konto, mit dem `gcloud` beim Deploy angemeldet ist (`roles/iap.httpsResourceAccessor`).

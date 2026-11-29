@@ -8,6 +8,8 @@ export interface FetchOptions {
   method?: 'GET' | 'POST';
   timeoutMs?: number; // defaults to HTTP_TIMEOUT_MS
   body?: string;
+  /** Checks a successful response; a returned message turns it into an error (and it is not cached). */
+  validate?: (json: unknown) => string | null;
 }
 
 export interface SourceContext {

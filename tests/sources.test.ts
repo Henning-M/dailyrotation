@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseStandings } from '../src/server/sources/f1.js';
+import {
+  apiError,
+  finishedSeasons,
+  parseTopScorers,
+  rangeFromPlanError,
+  seasonLabel,
+} from '../src/server/sources/football.js';
 import { buildCandidate, countryNames, formatValue } from '../src/server/sources/worldbank.js';
 import { INDICATORS } from '../src/server/sources/worldbank-indicators.js';
 import { buildQuery, parseResults, TEMPLATES } from '../src/server/sources/wikidata.js';
@@ -84,6 +91,59 @@ describe('F1 (Jolpica)', () => {
   it('copes with a season without standings', () => {
     const json = { MRData: { StandingsTable: { StandingsLists: [] } } };
     expect(parseStandings('drivers', 2030, json).entries).toEqual([]);
+  });
+});
+
+describe('Football top scorers (API-Football)', () => {
+  const row = (name: string, goals: number, team = 'Team') => ({
+    player: { name },
+    statistics: [{ team: { name: team }, league: { id: 78 }, goals: { total: goals } }],
+  });
+
+  it('ranks by goals, keeps API order on ties and adds up goals for several teams', () => {
+    const json = {
+      errors: [],
+      response: [
+        row('H. Kane', 36, 'Bayern München'),
+        row('S. Guirassy', 28, 'VfB Stuttgart'),
+        row('L. Openda', 24),
+        {
+          player: { name: 'Transfer Guy' },
+          statistics: [
+            { team: { name: 'A' }, league: { id: 78 }, goals: { total: 10 } },
+            { team: { name: 'B' }, league: { id: 78 }, goals: { total: 15 } },
+            { team: { name: 'Cup' }, league: { id: 81 }, goals: { total: 9 } }, // other competition
+          ],
+        },
+        row('Tie One', 20),
+        row('Tie Two', 20),
+        { player: { name: 'No Goals' }, statistics: [{ league: { id: 78 }, goals: { total: null } }] },
+      ],
+    };
+    const c = parseTopScorers(78, 2023, json);
+    expect(c.id).toBe('football:78:2023');
+    expect(c.title).toBe('Top scorers Bundesliga 2023/24');
+    expect(c.entries.map((e) => e.label)).toEqual([
+      'H. Kane', 'S. Guirassy', 'Transfer Guy', 'L. Openda', 'Tie One', 'Tie Two', 'No Goals',
+    ]);
+    expect(c.entries[0]).toEqual({ rank: 1, label: 'H. Kane', value: '36 goals · Bayern München' });
+    expect(c.entries[2].value).toBe('25 goals · A / B');
+  });
+
+  it('detects errors that come with HTTP 200', () => {
+    expect(apiError({ errors: [] })).toBeNull();
+    expect(apiError({ errors: { token: 'Error/Missing application key.' } })).toBe('Error/Missing application key.');
+    const plan = 'Free plans do not have access to this season, try from 2022 to 2024.';
+    expect(apiError({ errors: { plan } })).toBe(plan);
+    expect(rangeFromPlanError(plan)).toEqual([2022, 2024]);
+    expect(rangeFromPlanError('Too many requests')).toBeNull();
+  });
+
+  it('knows which seasons are finished', () => {
+    expect(finishedSeasons(new Date('2026-11-29T12:00:00Z'), 2)).toEqual([2025, 2024]);
+    expect(finishedSeasons(new Date('2026-03-01T12:00:00Z'), 2)).toEqual([2024, 2023]);
+    expect(seasonLabel(2024)).toBe('2024/25');
+    expect(seasonLabel(1999)).toBe('1999/00');
   });
 });
 

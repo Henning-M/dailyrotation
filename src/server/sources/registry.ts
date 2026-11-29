@@ -5,5 +5,13 @@ import { curatedSource } from './curated.js';
 import { f1Source } from './f1.js';
 import { worldBankSource } from './worldbank.js';
 import { wikidataSource } from './wikidata.js';
+import { footballSource } from './football.js';
+import { config } from '../config.js';
 
-export const SOURCES: Source[] = [curatedSource, f1Source, worldBankSource, wikidataSource];
+export const SOURCES: Source[] = [
+  curatedSource,
+  f1Source,
+  worldBankSource,
+  wikidataSource,
+  ...(config.apiFootballKey ? [footballSource] : []), // needs an API key
+];
