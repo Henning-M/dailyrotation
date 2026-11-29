@@ -1,10 +1,11 @@
 // World Bank Indicators API (no API key, CC BY 4.0).
-// A candidate = curated indicator x year x direction, e.g. "worldbank:SP.DYN.TFRT.IN:1985:desc".
+// A candidate = curated indicator x direction for the newest year with good coverage,
+// e.g. "worldbank:SP.DYN.TFRT.IN:2024:desc". Older years are not used: nobody knows them.
 
 import { config } from '../config.js';
 import type { RankingCandidate } from '../../shared/types.js';
 import { DAY, type Source, type SourceContext } from './types.js';
-import { formatCompact, formatNumber, isVaried, pickRandom, randomInt, rankEntries } from './util.js';
+import { formatCompact, formatNumber, isVaried, pickRandom, rankEntries } from './util.js';
 import { INDICATORS, type Indicator } from './worldbank-indicators.js';
 
 interface WbCountry {
@@ -14,6 +15,7 @@ interface WbCountry {
 }
 interface WbDataPoint {
   countryiso3code: string;
+  date: string;
   country: { id: string; value: string };
   value: number | null;
 }
@@ -38,6 +40,9 @@ const NAME_OVERRIDES: Record<string, string> = {
   MAC: 'Macao',
   PRK: 'North Korea',
   RUS: 'Russia',
+  PRI: 'Puerto Rico',
+  SOM: 'Somalia',
+  SXM: 'Sint Maarten',
   SVK: 'Slovakia',
   SYR: 'Syria',
   TUR: 'Türkiye',
@@ -77,6 +82,27 @@ export function formatValue(ind: Indicator, value: number): string {
   }
 }
 
+/** A year counts as complete when it has at least this share of the best-covered year's countries. */
+const MIN_COVERAGE = 0.9;
+/** Years looked at (the newest data is usually 1-3 years old). */
+const WINDOW_YEARS = 8;
+
+/**
+ * Newest year with good coverage (only real countries count), or null. Countries report at different
+ * speeds, so the very latest year often has only a few values.
+ */
+export function newestCompleteYear(data: WbDataPoint[], names: Map<string, string>): number | null {
+  const counts = new Map<number, number>();
+  for (const d of data) {
+    if (d.value === null || !names.has(d.countryiso3code || d.country.id)) continue;
+    const year = Number(d.date);
+    counts.set(year, (counts.get(year) ?? 0) + 1);
+  }
+  const best = Math.max(0, ...counts.values());
+  const years = [...counts.entries()].filter(([, n]) => n >= best * MIN_COVERAGE && n >= 20).map(([y]) => y);
+  return years.length > 0 ? Math.max(...years) : null;
+}
+
 export function buildCandidate(
   ind: Indicator,
   year: number,
@@ -110,18 +136,19 @@ export const worldBankSource: Source = {
       maxAgeMs: 30 * DAY,
     });
     const names = countryNames(countries[1] ?? []);
-    for (let attempt = 0; attempt < 6; attempt++) {
+    const thisYear = new Date().getUTCFullYear();
+    for (let attempt = 0; attempt < 10; attempt++) {
       const ind = pickRandom(INDICATORS, ctx.rng);
-      const year = randomInt(ind.years[0], ind.years[1], ctx.rng);
       const direction = pickRandom(ind.directions ?? (['desc', 'asc'] as const), ctx.rng);
-      const id = `worldbank:${ind.code}:${year}:${direction}`;
-      if (ctx.excludeIds.has(id)) continue;
       const json = await ctx.fetchJson<WbResponse<WbDataPoint>>(
-        `${config.worldBankBaseUrl}/country/all/indicator/${ind.code}?date=${year}&format=json&per_page=500`,
-        { maxAgeMs: 30 * DAY },
+        `${config.worldBankBaseUrl}/country/all/indicator/${ind.code}?date=${thisYear - WINDOW_YEARS}:${thisYear}&format=json&per_page=3000`,
+        { maxAgeMs: 7 * DAY, timeoutMs: 45_000 }, // new years appear now and then; the API is sometimes slow
       );
-      if (!Array.isArray(json) || !json[1]) continue; // unknown indicator or no data for this year
-      const candidate = buildCandidate(ind, year, direction, json[1], names);
+      if (!Array.isArray(json) || !json[1]) continue; // unknown indicator or no data
+      const year = newestCompleteYear(json[1], names);
+      if (year === null) continue;
+      if (ctx.excludeIds.has(`worldbank:${ind.code}:${year}:${direction}`)) continue;
+      const candidate = buildCandidate(ind, year, direction, json[1].filter((d) => Number(d.date) === year), names);
       if (candidate.entries.length >= ctx.minEntries && isVaried(candidate.entries)) return candidate;
     }
     return null;

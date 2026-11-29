@@ -31,7 +31,7 @@ unten durch, am Ende wird aufgelöst, welche Rangliste es war.
 ## Quellen
 
 Jede Quelle ist ein Modul in `src/server/sources/` mit dem Interface `Source` (`types.ts`) und wird in
-`registry.ts` eingetragen. IDs sind stabil, z. B. `f1:drivers:2021`, `worldbank:SP.DYN.TFRT.IN:1985:desc`,
+`registry.ts` eingetragen. IDs sind stabil, z. B. `f1:drivers:2021`, `worldbank:SP.DYN.TFRT.IN:2024:desc`,
 `wikidata:cities:Q183`, `curated:mohs-hardness-scale`.
 
 | Quelle | Details |
@@ -40,7 +40,7 @@ Jede Quelle ist ein Modul in `src/server/sources/` mit dem Interface `Source` (`
 | Formula 1 (Jolpica) | Fahrer- und Konstrukteurswertung ab 1990 (`F1_FIRST_SEASON`) bis zur letzten abgeschlossenen Saison. Antworten werden dauerhaft gecacht. |
 | Bundesliga-Torschützen (OpenLigaDB) | Top 20 der Bundesliga-Torjäger ab 2010/11 (`OPENLIGADB_FIRST_SEASON`), ohne API-Key. Community-gepflegt: Einzelne Torzahlen weichen teils um 1–2 von der offiziellen Statistik ab, für die Reihenfolge egal. Nutzt dieselben IDs wie API-Football (`football:78:<saison>`), dieselbe Saison kommt also nie doppelt. |
 | Fußball-Torschützen (API-Football) | Top 20 der Torschützen von Premier League, Bundesliga, Serie A, La Liga und Ligue 1 in den letzten zwei abgeschlossenen Saisons. Braucht einen kostenlosen API-Key (`API_FOOTBALL_KEY`, 100 Anfragen/Tag), ohne Key ist die Quelle aus. Lässt der Free-Plan eine Saison nicht zu, nimmt die Quelle den erlaubten Bereich aus der Fehlermeldung. Feste Saisons per `FOOTBALL_SEASONS=2023,2024`. Jede Liga/Saison wird nur einmal abgerufen. |
-| World Bank | Kuratierte Indikatoren in `worldbank-indicators.ts` (Indikator × Jahr × Richtung). Aggregate wie „Euro area“ werden über `region.id = "NA"` gefiltert, leere Werte ignoriert. |
+| World Bank | Kuratierte Indikatoren in `worldbank-indicators.ts` (Indikator × Richtung), immer nur das **neueste Jahr**, für das mindestens 90 % der Länder Daten haben (die allerneuesten Jahre sind oft noch lückenhaft). Kommt ein neues Datenjahr hinzu, wird die Rangliste wieder frei. Aggregate wie „Euro area“ werden über `region.id = "NA"` gefiltert, leere Werte ignoriert. |
 | Wikidata | SPARQL-Vorlagen in `wikidata.ts`: Berge, Städte, Flüsse, Seen, Wolkenkratzer, Stadien, Filme nach Einspielergebnis. Die Datenqualität schwankt, deshalb gibt es Filter: keine abgerissenen Objekte, Obergrenzen, Duplikate raus. Rangliste in der Vorschau ansehen und bei Bedarf neu würfeln. Abfragen dauern teils 30–50 s. |
 
 Alle Quellen filtern Ranglisten heraus, bei denen die Top 10 größtenteils denselben Wert haben (z. B. zehn

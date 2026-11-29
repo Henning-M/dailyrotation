@@ -8,7 +8,7 @@ import {
   seasonLabel,
 } from '../src/server/sources/football.js';
 import { parseGoalGetters } from '../src/server/sources/openligadb.js';
-import { buildCandidate, countryNames, formatValue } from '../src/server/sources/worldbank.js';
+import { buildCandidate, countryNames, formatValue, newestCompleteYear } from '../src/server/sources/worldbank.js';
 import { INDICATORS } from '../src/server/sources/worldbank-indicators.js';
 import { buildQuery, parseResults, TEMPLATES } from '../src/server/sources/wikidata.js';
 import { loadCuratedLists, toCandidate, validateCuratedLists } from '../src/server/sources/curated.js';
@@ -171,7 +171,12 @@ describe('World Bank', () => {
     { id: 'ARB', name: 'Arab World', region: { id: 'NA', value: 'Aggregates' } },
     { id: 'EMU', name: 'Euro area', region: { id: 'NA', value: 'Aggregates' } },
   ];
-  const point = (iso: string, value: number | null) => ({ countryiso3code: iso, country: { id: iso.slice(0, 2), value: iso }, value });
+  const point = (iso: string, value: number | null, date = '2023') => ({
+    countryiso3code: iso,
+    country: { id: iso.slice(0, 2), value: iso },
+    value,
+    date,
+  });
 
   it('filters aggregates and prettifies names', () => {
     const names = countryNames(countries);
@@ -201,8 +206,22 @@ describe('World Bank', () => {
     expect(formatValue(byCode('SP.POP.TOTL'), 83_200_000)).toBe('83.2M');
   });
 
-  it('has sane indicator definitions', () => {
-    for (const ind of INDICATORS) expect(ind.years[0]).toBeLessThanOrEqual(ind.years[1]);
+  it('uses the newest year that most countries have reported', () => {
+    const many = Array.from({ length: 30 }, (_, i) => `C${String(i).padStart(2, '0')}`);
+    const names = new Map(many.map((c) => [c, c] as [string, string]));
+    const data = [
+      ...many.map((c) => point(c, 1, '2022')),
+      ...many.map((c) => point(c, 1, '2023')),
+      ...many.slice(0, 28).map((c) => point(c, 1, '2024')), // 93 % -> still complete
+      ...many.slice(0, 12).map((c) => point(c, 1, '2025')), // too few countries so far
+      ...many.map((c) => point(c, null, '2026')),
+    ];
+    expect(newestCompleteYear(data, names)).toBe(2024);
+    expect(newestCompleteYear([], names)).toBeNull();
+  });
+
+  it('has unique indicator codes', () => {
+    expect(new Set(INDICATORS.map((i) => i.code)).size).toBe(INDICATORS.length);
   });
 });
 
