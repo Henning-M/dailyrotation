@@ -30,6 +30,8 @@ export const config = {
   wikidataLanguage: env.WIKIDATA_LANGUAGE ?? 'en', // label language(s), e.g. "en" or "de,en"
   jolpicaBaseUrl: env.JOLPICA_BASE_URL ?? 'https://api.jolpi.ca/ergast/f1',
   worldBankBaseUrl: env.WORLDBANK_BASE_URL ?? 'https://api.worldbank.org/v2',
+  openLigaDbBaseUrl: env.OPENLIGADB_BASE_URL ?? 'https://api.openligadb.de',
+  openLigaDbFirstSeason: Number(env.OPENLIGADB_FIRST_SEASON ?? 2010), // complete data from 2010/11 on
   f1FirstSeason: Number(env.F1_FIRST_SEASON ?? 1990),
   // API-Football (top scorers). No key -> source switched off.
   apiFootballKey: env.API_FOOTBALL_KEY?.trim() || undefined,

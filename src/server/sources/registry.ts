@@ -6,6 +6,7 @@ import { f1Source } from './f1.js';
 import { worldBankSource } from './worldbank.js';
 import { wikidataSource } from './wikidata.js';
 import { footballSource } from './football.js';
+import { openLigaDbSource } from './openligadb.js';
 import { config } from '../config.js';
 
 export const SOURCES: Source[] = [
@@ -13,5 +14,6 @@ export const SOURCES: Source[] = [
   f1Source,
   worldBankSource,
   wikidataSource,
+  openLigaDbSource,
   ...(config.apiFootballKey ? [footballSource] : []), // needs an API key
 ];

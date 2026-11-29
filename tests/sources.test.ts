@@ -7,6 +7,7 @@ import {
   rangeFromPlanError,
   seasonLabel,
 } from '../src/server/sources/football.js';
+import { parseGoalGetters } from '../src/server/sources/openligadb.js';
 import { buildCandidate, countryNames, formatValue } from '../src/server/sources/worldbank.js';
 import { INDICATORS } from '../src/server/sources/worldbank-indicators.js';
 import { buildQuery, parseResults, TEMPLATES } from '../src/server/sources/wikidata.js';
@@ -144,6 +145,21 @@ describe('Football top scorers (API-Football)', () => {
     expect(finishedSeasons(new Date('2026-03-01T12:00:00Z'), 2)).toEqual([2024, 2023]);
     expect(seasonLabel(2024)).toBe('2024/25');
     expect(seasonLabel(1999)).toBe('1999/00');
+  });
+});
+
+describe('Bundesliga top scorers (OpenLigaDB)', () => {
+  it('ranks goal getters, normalises "Lastname, Firstname" and shares ids with API-Football', () => {
+    const c = parseGoalGetters(2013, [
+      { goalGetterId: 2, goalGetterName: 'Mandzukic, Mario', goalCount: 18 },
+      { goalGetterId: 1, goalGetterName: 'Robert Lewandowski', goalCount: 20 },
+      { goalGetterId: 3, goalGetterName: 'Kießling', goalCount: 15 },
+      { goalGetterId: 4, goalGetterName: 'Ramos', goalCount: 15 },
+    ]);
+    expect(c.id).toBe('football:78:2013');
+    expect(c.title).toBe('Top scorers Bundesliga 2013/14');
+    expect(c.entries.map((e) => e.label)).toEqual(['Robert Lewandowski', 'Mario Mandzukic', 'Kießling', 'Ramos']);
+    expect(c.entries[0].value).toBe('20 goals');
   });
 });
 
